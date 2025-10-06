@@ -1,6 +1,3 @@
-
-## ⚙️ **1. Componentes y Responsabilidades**
-
 ### 🧍‍♂️ **1. User Service (Gestión de Usuarios)**
 
 **Responsabilidad:** Autenticación, registro, roles y permisos.
