@@ -105,3 +105,65 @@ Implementar el endpoint de **Login** que permite autenticar usuarios por email y
 - [x] Pruebas unitarias y de integración agregadas.
 - [x] Documentación en `README.md` actualizada.
 - [x] Integración con base de datos en contenedor.
+
+
+---
+
+
+# 3. Nueva estructura: **Monolito por componentes**
+
+El cambio clave es **agrupar por funcionalidad** (por dominio), no por tipo de archivo.
+
+Así quedaría tu estructura reorganizada:
+
+```
+biblioteca-arrupe-backend/
+│
+├── src/
+│   ├── modules/                      # <--- Contenedor principal de componentes
+│   │   ├── usuarios/
+│   │   │   ├── usuario.model.js
+│   │   │   ├── usuario.controller.js
+│   │   │   ├── usuario.routes.js
+│   │   │   ├── usuario.service.js
+│   │   │   ├── usuario.repository.js
+│   │   │   └── index.js              # Exporta las interfaces públicas del módulo
+│   │   │
+│   │   ├── libros/
+│   │   │   ├── libro.model.js
+│   │   │   ├── libro.controller.js
+│   │   │   ├── libro.routes.js
+│   │   │   ├── libro.service.js
+│   │   │   ├── libro.repository.js
+│   │   │   └── index.js
+│   │   │
+│   │   ├── prestamos/
+│   │   │   ├── prestamo.model.js
+│   │   │   ├── prestamo.controller.js
+│   │   │   ├── prestamo.routes.js
+│   │   │   ├── prestamo.service.js
+│   │   │   ├── prestamo.repository.js
+│   │   │   └── index.js
+│   │
+│   ├── core/                         # <--- Módulo base: helpers, middleware comunes
+│   │   ├── middlewares/
+│   │   ├── utils/
+│   │   ├── errors/
+│   │   └── logger.js
+│   │
+│   ├── config/                       # <--- Configuración global (DB, dotenv, etc.)
+│   ├── app.js
+│   └── server.js
+│
+├── tests/
+│   ├── usuarios/
+│   ├── libros/
+│   └── prestamos/
+│
+├── .env
+├── package.json
+└── README.md
+```
+
+---
+
