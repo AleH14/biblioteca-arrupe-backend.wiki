@@ -1,4 +1,6 @@
-# Definir esquemas y modelos de la BD
+# 1. Definir esquemas y modelos de la BD
+
+Issue: https://github.com/AleH14/biblioteca-arrupe-backend/issues/4
 
 ## 🚀 Nueva Arquitectura Implementada
 
@@ -54,3 +56,52 @@ Se desarrollaron 6 pruebas unitarias para verificar:
 ---
 
 **Estado**: ✅ Implementado - Arquitectura base del backend establecida y testeada
+
+---
+
+# 2. Definir esquemas y modelos de la BD
+
+Issue: https://github.com/AleH14/biblioteca-arrupe-backend/issues/5
+
+### Objetivo
+Implementar el endpoint de **Login** que permite autenticar usuarios por email y contraseña, devolviendo un JWT válido.
+
+---
+
+### Cambios realizados
+- Se agregó endpoint `POST /api/auth/login`.
+- Validación de usuario y contraseña con `bcrypt`.
+- Generación de token JWT con `jsonwebtoken`.
+- Creación de archivo `.env.example` con variables necesarias (`JWT_SECRET`, `DB_URI`).
+- Actualización de `package.json` y `package-lock.json` con dependencias de autenticación.
+- Implementación de pruebas unitarias y de integración (`jest` + `supertest`).
+- Actualización de documentación en `README.md` sobre uso del login.
+
+---
+
+### Flujo del endpoint
+1. Buscar al usuario en la base de datos por `email`.
+2. Verificar que la contraseña proporcionada sea válida.
+3. Si es válido → generar un **JWT** con `jsonwebtoken`.
+4. Retornar el token y, opcionalmente, información básica del usuario.
+5. Manejar errores de credenciales inválidas o usuario inexistente.
+
+---
+
+### Dependencias utilizadas
+- [bcrypt](https://www.npmjs.com/package/bcrypt) → para encriptar y comparar contraseñas.
+- [jsonwebtoken](https://www.npmjs.com/package/jsonwebtoken) → para generar y verificar tokens JWT.
+- [dotenv](https://www.npmjs.com/package/dotenv) → para gestionar variables de entorno.
+- [supertest](https://www.npmjs.com/package/supertest) → para pruebas de integración de la API.
+- [jest](https://www.npmjs.com/package/jest) → framework de pruebas unitarias.
+
+---
+
+### Checklist
+- [x] Endpoint `/api/auth/login` implementado.
+- [x] Validación de credenciales con `bcrypt`.
+- [x] Generación y retorno de token JWT.
+- [x] Dependencias necesarias agregadas al `package.json`.
+- [x] Pruebas unitarias y de integración agregadas.
+- [x] Documentación en `README.md` actualizada.
+- [x] Integración con base de datos en contenedor.
