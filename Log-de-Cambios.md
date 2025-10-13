@@ -121,7 +121,16 @@ biblioteca-arrupe-backend/
 │
 ├── src/
 │   ├── modules/                      # <--- Contenedor principal de componentes
-│   │   ├── usuarios/
+│   │   
+│   ├── auth/
+│   │   ├── auth.controller.js
+│   │   ├── auth.routes.js
+│   │   ├── auth.service.js
+│   │   ├── auth.repository.js   # opcional, si guardas tokens, sesiones, etc.
+│   │   ├── auth.middleware.js   # verificación de JWT, etc.
+│   │   └── index.js
+│   │   
+│   ├── usuarios/
 │   │   │   ├── usuario.model.js
 │   │   │   ├── usuario.controller.js
 │   │   │   ├── usuario.routes.js
