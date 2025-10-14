@@ -176,3 +176,62 @@ biblioteca-arrupe-backend/
 
 ---
 
+# 4. Endpoints del Módulo de Libros
+
+## 🔐 **Autenticación**
+- **Todas las rutas requieren token de autenticación, implementado mediante middleware centralizado**
+
+## 📖 **Libros**
+- `GET /api/libros` - Listar todos los libros (con filtros opcionales)
+- `GET /api/libros/:id` - Obtener libro por ID
+- `POST /api/libros` - Crear nuevo libro
+- `PUT /api/libros/:id` - Actualizar libro existente
+- `DELETE /api/libros/:id` - Eliminar libro
+
+## 📚 **Ejemplares**
+- `POST /api/libros/:libroId/ejemplares` - Agregar ejemplar a un libro
+- `DELETE /api/libros/:libroId/ejemplares/:ejemplarId` - Eliminar ejemplar de un libro
+
+## 🏷️ **Categorías**
+- `GET /api/libros/categorias` - Listar todas las categorías
+- `GET /api/libros/categorias/:id` - Obtener categoría por ID
+- `POST /api/libros/categorias` - Crear nueva categoría
+- `PUT /api/libros/categorias/:id` - Actualizar categoría existente
+- `DELETE /api/libros/categorias/:id` - Eliminar categoría
+
+---
+
+**Total: 12 endpoints protegidos por autenticación**
+
+---
+
+# 5. Sistema de Logging
+
+### **📝 Log Automático de Requests**
+- Registra **todas las peticiones HTTP** automáticamente
+- Información capturada: `Método URL Status - TiempoRespuesta IP`
+- Ejemplo: `POST /api/libros 201 - 45.2 ms 192.168.1.100`
+
+### **📊 Niveles de Log**
+- **`error`** - Errores críticos del sistema
+- **`warn`** - Advertencias y situaciones inusuales
+- **`info`** - Información general (requests, operaciones)
+- **`debug`** - Información detallada para desarrollo
+
+### **💾 Almacenamiento Dual**
+- **Consola** - Logs colorizados para desarrollo
+- **Archivo** - Logs persistentes en `logs/app.log`
+- **Rotación automática** - Límite de 5MB por archivo, máximo 5 archivos
+
+### **🔄 Formato de Logs**
+```
+[2024-01-15 14:30:25] INFO: POST /api/libros 201 - 45.2 ms 192.168.1.100
+[2024-01-15 14:31:10] ERROR: Error en base de datos - Connection timeout
+```
+
+### **🚨 Manejo de Errores**
+- **Log automático** de errores no capturados
+- **Stack traces** incluidos en logs de errores
+- **Middleware global** que captura y registra excepciones
+
+---
