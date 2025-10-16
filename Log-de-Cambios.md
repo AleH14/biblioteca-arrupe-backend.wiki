@@ -180,7 +180,7 @@ biblioteca-arrupe-backend/
 
 # 4. Endpoints del Módulo de Libros
 
-https://github.com/AleH14/biblioteca-arrupe-backend/issues/5
+Issue: https://github.com/AleH14/biblioteca-arrupe-backend/issues/5
 
 ## 🔐 **Autenticación**
 - **Todas las rutas requieren token de autenticación, implementado mediante middleware centralizado**
