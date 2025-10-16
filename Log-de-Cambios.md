@@ -59,7 +59,7 @@ Se desarrollaron 6 pruebas unitarias para verificar:
 
 ---
 
-# 2. Definir esquemas y modelos de la BD
+# 2. Crear EndPoints de Login
 
 Issue: https://github.com/AleH14/biblioteca-arrupe-backend/issues/5
 
