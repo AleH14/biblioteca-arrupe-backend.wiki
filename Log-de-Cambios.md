@@ -112,6 +112,8 @@ Implementar el endpoint de **Login** que permite autenticar usuarios por email y
 
 # 3. Nueva estructura: **Monolito por componentes**
 
+Issue: https://github.com/AleH14/biblioteca-arrupe-backend/issues/11
+
 El cambio clave es **agrupar por funcionalidad** (por dominio), no por tipo de archivo.
 
 Así quedaría tu estructura reorganizada:
@@ -177,6 +179,8 @@ biblioteca-arrupe-backend/
 ---
 
 # 4. Endpoints del Módulo de Libros
+
+https://github.com/AleH14/biblioteca-arrupe-backend/issues/5
 
 ## 🔐 **Autenticación**
 - **Todas las rutas requieren token de autenticación, implementado mediante middleware centralizado**
