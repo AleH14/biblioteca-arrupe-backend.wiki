@@ -416,7 +416,6 @@ Aquí tienes la sección de descripción de endpoints actualizada en **Markdown*
 
 ---
 
-# 5. Endpoint de Creación de Préstamo
 
 ## POST /api/prestamos/ — crearPrestamo
 
