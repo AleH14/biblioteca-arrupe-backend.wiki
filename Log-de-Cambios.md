@@ -264,4 +264,212 @@ Issue: https://github.com/AleH14/biblioteca-arrupe-backend/issues/5
 - Se actualiza la documentación técnica asociada a los endpoints modificados.
 
 
+---
+
+Aquí tienes la sección de descripción de endpoints actualizada en **Markdown**, incluyendo el nuevo endpoint `/reservas`:
+
+---
+
+# feat: Reservas
+
+## POST /api/prestamos/:id/reservar-libro
+
+**Descripción**: Crear una reserva para un libro específico (genera internamente un `prestamo` en estado `reserva`).
+
+**Autenticación**: requerida
+**Validaciones**: `validarCreacionPrestamoConBusqueda` + `validarId` en `:id`
+
+**Parámetros**:
+
+* `:id` — id del recurso (`prestamoId` / `libroId` según implementación)
+
+**Body** (`datosReserva`):
+
+```json
+{
+  "libroId": "<ObjectId>",
+  "usuarioId": "<ObjectId>",
+  "fechaExpiracion": "2025-12-31T23:59:59Z",
+  "tipoPrestamo": "estudiante"
+}
+```
+
+**Lógica de negocio**:
+
+1. Valida fechaExpiracion.
+2. Verifica existencia de libro y ejemplares disponibles.
+3. Selecciona un ejemplar y verifica usuario activo.
+4. Verifica que no exista préstamo activo para ese ejemplar.
+5. Crea el préstamo en estado `reserva`.
+6. Actualiza ejemplar a `reservado`.
+7. Devuelve `id`, `fechaReserva` y `fechaExpiracion`.
+
+---
+
+## POST /api/prestamos/:id/activar-reserva
+
+**Descripción**: Convierte una reserva existente en préstamo activo (`estado: 'activo'`).
+
+**Autenticación**: requerida
+**Validaciones**: `validarId` en `:id`
+
+**Parámetros**:
+
+* `:id` — `prestamoId` de la reserva a activar
+
+**Body**: ninguno
+
+**Lógica de negocio**:
+
+1. Carga el préstamo por id.
+2. Verifica que esté en estado `reserva` y no haya expirado.
+3. Verifica disponibilidad de ejemplar y usuario activo.
+4. Actualiza préstamo a `activo` y ajusta fechas.
+5. Cambia ejemplar a `prestado`.
+6. Retorna detalles completos del préstamo activado.
+
+---
+
+## POST /api/prestamos/:id/cancelar-reserva
+
+**Descripción**: Cancela una reserva y libera el ejemplar.
+
+**Autenticación**: requerida
+**Validaciones**: `validarId` en `:id`
+
+**Lógica de negocio**:
+
+1. Verifica que el préstamo exista y esté en estado `reserva`.
+2. Actualiza estado del préstamo a `cerrado`/`cancelado`.
+3. Cambia ejemplar a `disponible`.
+4. Retorna `{ id, estado, mensaje }`.
+
+---
+
+## GET /api/prestamos/reservas/vigentes
+
+**Descripción**: Lista reservas cuya `fechaExpiracion` no ha ocurrido aún.
+
+**Autenticación**: requerida
+
+**Lógica**: Filtra reservas `estado: 'reserva'` y `reserva.fechaExpiracion >= ahora`.
+
+**Respuesta**: array de reservas con usuario y libro poblados.
+
+---
+
+## GET /api/prestamos/reservas/expiradas
+
+**Descripción**: Lista reservas cuya `fechaExpiracion` ya fue alcanzada.
+
+**Lógica**: Filtra reservas `estado: 'reserva'` y `reserva.fechaExpiracion < ahora`.
+
+**Respuesta**: array de reservas expiradas.
+
+---
+
+## GET /api/prestamos/reservas/usuario/:usuarioId
+
+**Descripción**: Lista reservas de un usuario específico.
+
+**Parámetros**: `usuarioId` (path)
+
+**Lógica**: Filtra `{ usuarioId, estado: 'reserva', reserva: { $ne: null } }` y hace populate de usuario y libro.
+
+**Respuesta**: array de objetos con reserva, usuario y libro.
+
+---
+
+## GET /api/prestamos/reserva/:id
+
+**Descripción**: Detalle de una reserva concreta por id.
+
+**Parámetros**: `id` (prestamoId)
+
+**Lógica**: Obtiene préstamo y adapta datos a `{ id, usuario, libro, ejemplar, reserva }`.
+
+**Respuesta**: objeto con detalles completos o `404` si no existe.
+
+---
+
+## GET /api/prestamos/reservas
+
+**Descripción**: Devuelve **todas las reservas**, incluyendo usuario, libro y datos de ejemplar.
+
+**Autenticación**: requerida
+
+**Lógica**:
+
+1. Obtiene todas las reservas mediante `PrestamoRepository.obtenerTodasLasReservas()`.
+2. Para cada reserva, obtiene el ejemplar asociado.
+3. Devuelve objeto adaptado con:
+
+```json
+{
+  "id": "<prestamoId>",
+  "usuario": { "id": "<usuarioId>", "nombre": "...", "email": "..." },
+  "libro": { "id": "<libroId>", "titulo": "...", "autor": "...", "isbn": "..." },
+  "ejemplar": { "id": "<ejemplarId>", "cdu": "...", "ubicacionFisica": "...", "estado": "..." },
+  "reserva": { "fechaReserva": "...", "fechaExpiracion": "..." }
+}
+```
+
+---
+
+# 5. Endpoint de Creación de Préstamo
+
+## POST /api/prestamos/ — crearPrestamo
+
+**Descripción**: Crear un préstamo directo.
+
+**Body**:
+
+```json
+{
+  "libroId": "<ObjectId>",
+  "usuarioId": "<ObjectId>",
+  "tipoPrestamo": "estudiante|docente|otro",
+  "fechaDevolucionEstimada": "ISODate? (opcional)"
+}
+```
+
+**Lógica**:
+
+1. Verifica campos obligatorios y existencia de libro y ejemplares.
+2. Selecciona primer ejemplar disponible y verifica usuario activo.
+3. Calcula fechaDevolucionEstimada si no se proporciona.
+4. Crea préstamo en `estado: 'activo'`.
+5. Actualiza ejemplar a `prestado`.
+6. Devuelve detalles completos del préstamo.
+
+---
+
+## POST /api/prestamos/crear — crearPrestamoConBusqueda
+
+**Descripción**: Crear préstamo usando `ejemplarId` directamente, con validaciones adicionales.
+
+**Body**:
+
+```json
+{
+  "ejemplarId": "<ObjectId>",
+  "usuarioId": "<ObjectId>",
+  "fechaPrestamo": "ISODate (opcional)",
+  "fechaDevolucionEstimada": "ISODate (opcional)",
+  "tipoPrestamo": "estudiante"
+}
+```
+
+**Lógica**:
+
+1. Busca libro que contiene el ejemplar.
+2. Verifica ejemplar disponible y usuario activo.
+3. Verifica que no exista préstamo activo para el ejemplar.
+4. Calcula fechas y crea préstamo.
+5. Actualiza ejemplar a `prestado`.
+6. Devuelve detalles completos del préstamo.
+
+**Diferencia clave**: `crearPrestamo` busca un ejemplar disponible por libro; `crearPrestamoConBusqueda` asume que se conoce el `ejemplarId`.
+
+---
 
