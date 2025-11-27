@@ -266,10 +266,6 @@ Issue: https://github.com/AleH14/biblioteca-arrupe-backend/issues/5
 
 ---
 
-Aquí tienes la sección de descripción de endpoints actualizada en **Markdown**, incluyendo el nuevo endpoint `/reservas`:
-
----
-
 # feat: Reservas
 
 ## POST /api/prestamos/:id/reservar-libro
