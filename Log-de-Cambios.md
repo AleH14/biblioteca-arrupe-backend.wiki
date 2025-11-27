@@ -239,3 +239,29 @@ Issue: https://github.com/AleH14/biblioteca-arrupe-backend/issues/5
 - **Middleware global** que captura y registra excepciones
 
 ---
+
+# Fix: Catálogo y Préstamos
+
+## 📚 Modificaciones en Endpoints de Libros y Ejemplares
+
+- Se incorpora funcionalidad para identificar cada ejemplar como **donado** o **comprado**.
+- Se mantiene el campo preexistente **precio** sin cambios funcionales.
+- Se añade el campo **edificio** al modelo de ejemplares y a sus respectivos endpoints.
+
+---
+
+## 🔄 Modificaciones en Endpoints de Préstamos
+
+- Se agrega la clasificación de **tipos de usuario** (estudiante, docente, otro) al proceso de creación de préstamos.
+- Se implementa un nuevo endpoint que permite **actualizar la fecha de devolución** de un préstamo abierto o en estado de atraso.
+
+---
+
+## ✔ Consideraciones adicionales
+
+- Se incluyen **pruebas unitarias** para todas las nuevas funcionalidades incorporadas.
+- Se ajustan controladores, DTOs y servicios relacionados para soportar los nuevos campos y la lógica ampliada.
+- Se actualiza la documentación técnica asociada a los endpoints modificados.
+
+
+
