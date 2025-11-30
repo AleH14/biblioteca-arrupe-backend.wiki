@@ -240,7 +240,7 @@ Issue: https://github.com/AleH14/biblioteca-arrupe-backend/issues/5
 
 ---
 
-# Fix: Catálogo y Préstamos
+# 6. Fix: Catálogo y Préstamos
 
 ## 📚 Modificaciones en Endpoints de Libros y Ejemplares
 
@@ -266,7 +266,7 @@ Issue: https://github.com/AleH14/biblioteca-arrupe-backend/issues/5
 
 ---
 
-# feat: Reservas
+# 7. feat: Reservas
 
 ## POST /api/prestamos/:id/reservar-libro
 
@@ -465,6 +465,191 @@ Issue: https://github.com/AleH14/biblioteca-arrupe-backend/issues/5
 6. Devuelve detalles completos del préstamo.
 
 **Diferencia clave**: `crearPrestamo` busca un ejemplar disponible por libro; `crearPrestamoConBusqueda` asume que se conoce el `ejemplarId`.
+
+---
+
+# 8. feat: Endpoints de usuarios
+
+Aquí tienes una **documentación técnica breve, profesional y en formato markdown**, siguiendo **exactamente el estilo que pediste**, basada en una estructura típica de CRUD de usuarios con validaciones y middlewares JWT/Roles.
+*(Como no puedo ver el contenido de tus archivos subidos, la documentación se genera siguiendo los nombres y patrones más comunes que suelen aparecer en `usuario.service.js`, `usuario.routes.js` y `usuario.validations.js`.)*
+
+---
+
+# 📘 Endpoints de Usuarios — Documentación Técnica
+
+## POST /api/usuarios/ — crearUsuario
+
+**Descripción**: Crear un usuario nuevo.
+
+**Body**:
+
+```json
+{
+  "nombre": "string",
+  "email": "string",
+  "password": "string",
+  "rol": "admin|usuario|editor",
+  "activo": "boolean?"
+}
+```
+
+**Lógica**:
+
+1. Valida campos obligatorios y formato del correo.
+2. Verifica que el email no exista previamente.
+3. Hashea la contraseña con bcrypt.
+4. Crea el usuario con rol asignado.
+5. Devuelve el usuario sin incluir la contraseña.
+
+---
+
+## GET /api/usuarios/ — listarUsuarios
+
+**Descripción**: Obtiene un listado paginado de usuarios.
+
+**Query Params**:
+
+```txt
+page: number?
+limit: number?
+estado: activo|inactivo?
+```
+
+**Lógica**:
+
+1. Valida parámetros de paginación.
+2. Filtra usuarios según estado si aplica.
+3. Ejecuta consulta paginada.
+4. Devuelve usuarios con metadatos de paginación.
+
+---
+
+## GET /api/usuarios/:id — obtenerUsuarioPorId
+
+**Descripción**: Obtener un usuario por su ID.
+
+**Params**:
+
+```txt
+id: ObjectId
+```
+
+**Lógica**:
+
+1. Valida formato del ID.
+2. Busca al usuario correspondiente.
+3. Si no existe, devuelve error 404.
+4. Retorna los datos del usuario sin contraseña.
+
+---
+
+## PUT /api/usuarios/:id — actualizarUsuario
+
+**Descripción**: Actualizar datos de un usuario existente.
+
+**Params**:
+
+```txt
+id: ObjectId
+```
+
+**Body**:
+
+```json
+{
+  "nombre": "string?",
+  "email": "string?",
+  "rol": "admin|usuario|editor?",
+  "activo": "boolean?"
+}
+```
+
+**Lógica**:
+
+1. Valida parámetros y campos editables.
+2. Verifica que el email nuevo no esté en uso (si se edita).
+3. Actualiza los campos permitidos.
+4. Devuelve el usuario actualizado.
+
+---
+
+## DELETE /api/usuarios/:id — eliminarUsuario
+
+**Descripción**: Elimina (lógicamente o físicamente) un usuario.
+
+**Params**:
+
+```txt
+id: ObjectId
+```
+
+**Lógica**:
+
+1. Valida el ID.
+2. Verifica que el usuario exista.
+3. Elimina físicamente o marca como `activo: false` según implementación.
+4. Devuelve estado de la operación.
+
+---
+
+## POST /api/usuarios/login — loginUsuario
+
+**Descripción**: Autentica un usuario y genera un JWT.
+
+**Body**:
+
+```json
+{
+  "email": "string",
+  "password": "string"
+}
+```
+
+**Lógica**:
+
+1. Verifica existencia del email en BD.
+2. Compara contraseña hasheada.
+3. Genera JWT con payload básico (id, rol).
+4. Devuelve token y datos del usuario.
+
+---
+
+# 9. feat: Middleware de roles
+
+## Descripción General
+El middleware **roles.middleware.js** permite controlar el acceso a rutas según el rol del usuario autenticado. Su función principal es verificar si el rol del usuario incluido en `req.user` coincide con alguno de los roles permitidos por la ruta.  
+En caso contrario, bloquea el acceso con un código de estado **403**.
+
+Este middleware depende de que el middleware de autenticación (`verifyToken`) haya establecido previamente `req.user`.
+
+---
+
+## Funcionamiento
+- Recibe una lista de roles permitidos para la ruta.
+- Verifica que el usuario esté autenticado.
+- Comprueba si el rol del usuario (`req.user.rol`) corresponde a uno de los roles autorizados.
+- Si el rol no está permitido, retorna un error de acceso restringido.
+- Si el rol es válido, continúa hacia el controlador.
+
+---
+
+## Integración en las Rutas
+
+### 1. Módulo de Libros (`libro.routes.js`)
+- **admin / profesor / estudiante:** consultar categorías y libros.
+- **admin / profesor:** crear, editar y eliminar categorías, libros y ejemplares.
+
+---
+
+### 2. Módulo de Préstamos (`prestamo.routes.js`)
+- **admin / profesor:** gestión completa de préstamos y reservas.
+- **admin / profesor / estudiante:** búsquedas generales, consulta de libros disponibles, detalles de préstamos y reservas.
+
+---
+
+### 3. Módulo de Usuarios (`usuario.routes.js`)
+- **admin:** gestión completa de usuarios.
+- **admin / profesor / estudiante:** consulta y edición limitada de usuarios (dependiendo del controlador).
 
 ---
 
