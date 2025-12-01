@@ -7,7 +7,7 @@ Autentica un usuario mediante email y contraseña. Si las credenciales son corre
 
 ---
 
-### **Body**
+ **Body**
 
 ```json
 {
@@ -18,7 +18,7 @@ Autentica un usuario mediante email y contraseña. Si las credenciales son corre
 
 ---
 
-### **Response**
+ **Response**
 
 ```json
 {
@@ -35,7 +35,7 @@ Autentica un usuario mediante email y contraseña. Si las credenciales son corre
 
 ---
 
-### **Lógica**
+ **Lógica**
 
 1. Valida que el email y el password vengan en el cuerpo de la solicitud.
 2. Busca el usuario en la base de datos mediante el email.
@@ -68,7 +68,7 @@ Crea un nuevo usuario en el sistema. Solo permitido para administradores.
 
 ---
 
-### **Body**
+ **Body**
 
 ```json
 {
@@ -82,7 +82,7 @@ Crea un nuevo usuario en el sistema. Solo permitido para administradores.
 
 ---
 
-### **Response**
+ **Response**
 
 ```json
 {
@@ -99,7 +99,7 @@ Crea un nuevo usuario en el sistema. Solo permitido para administradores.
 
 ---
 
-### **Lógica**
+ **Lógica**
 
 1. Valida los datos mediante `validarCreacionUsuario`.
 2. Verifica que el rol sea permitido.
@@ -118,7 +118,7 @@ Devuelve la información del usuario autenticado, usando el ID contenido en el t
 
 ---
 
-### **Response**
+ **Response**
 
 ```json
 {
@@ -135,7 +135,7 @@ Devuelve la información del usuario autenticado, usando el ID contenido en el t
 
 ---
 
-### **Lógica**
+ **Lógica**
 
 1. Obtiene `req.user.sub` desde el JWT decodificado.
 2. Busca al usuario por su ID.
@@ -153,7 +153,7 @@ Actualiza el perfil del usuario autenticado.
 
 ---
 
-### **Body**
+ **Body**
 
 *(todos opcionales)*
 
@@ -167,7 +167,7 @@ Actualiza el perfil del usuario autenticado.
 
 ---
 
-### **Response**
+ **Response**
 
 ```json
 {
@@ -184,7 +184,7 @@ Actualiza el perfil del usuario autenticado.
 
 ---
 
-### **Lógica**
+ **Lógica**
 
 1. Valida datos mediante `validarEdicionUsuario`.
 2. Si viene `password`, la hashea antes de guardar.
@@ -202,14 +202,14 @@ Busca usuarios por nombre o email. Si no se envía filtro, devuelve todos. Solo 
 
 ---
 
-### **Query params**
+ **Query params**
 
 ```
 ?nombre=string
 ?email=string
 ```
 
-### **Response**
+ **Response**
 
 ```json
 {
@@ -228,7 +228,7 @@ Busca usuarios por nombre o email. Si no se envía filtro, devuelve todos. Solo 
 
 ---
 
-### **Lógica**
+ **Lógica**
 
 1. Si viene `nombre`, busca por nombre.
 2. Si viene `email`, busca por email.
@@ -248,7 +248,7 @@ Roles permitidos: **admin, profesor**.
 
 ---
 
-### **Response**
+ **Response**
 
 ```json
 {
@@ -265,7 +265,7 @@ Roles permitidos: **admin, profesor**.
 
 ---
 
-### **Lógica**
+ **Lógica**
 
 1. Busca al usuario por su ID.
 2. Sanitiza eliminando la contraseña.
@@ -282,7 +282,7 @@ Actualiza los datos de un usuario específico. Roles: **admin y profesor**.
 
 ---
 
-### **Body**
+ **Body**
 
 ```json
 {
@@ -296,7 +296,7 @@ Actualiza los datos de un usuario específico. Roles: **admin y profesor**.
 
 ---
 
-### **Response**
+ **Response**
 
 ```json
 {
@@ -313,7 +313,7 @@ Actualiza los datos de un usuario específico. Roles: **admin y profesor**.
 
 ---
 
-### **Lógica**
+ **Lógica**
 
 1. Valida datos mediante `validarEdicionUsuario`.
 2. Si se envía `password`, la hashea.
@@ -331,7 +331,7 @@ Deshabilita un usuario (no lo elimina). Solo para administradores.
 
 ---
 
-### **Response**
+ **Response**
 
 ```json
 {
@@ -348,7 +348,7 @@ Deshabilita un usuario (no lo elimina). Solo para administradores.
 
 ---
 
-### **Lógica**
+ **Lógica**
 
 1. Busca al usuario por ID.
 2. Marca el campo `activo` como `false`.
