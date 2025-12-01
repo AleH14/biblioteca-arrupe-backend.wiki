@@ -266,7 +266,7 @@ Issue: https://github.com/AleH14/biblioteca-arrupe-backend/issues/5
 
 ---
 
-# 7. feat: Reservas
+# 7. Endpoints de pantalla de Alumnos
 
 ## POST /api/prestamos/:id/reservar-libro
 
@@ -468,14 +468,8 @@ Issue: https://github.com/AleH14/biblioteca-arrupe-backend/issues/5
 
 ---
 
-# 8. feat: Endpoints de usuarios
+# 8. Endpoints de usuarios
 
-Aquí tienes una **documentación técnica breve, profesional y en formato markdown**, siguiendo **exactamente el estilo que pediste**, basada en una estructura típica de CRUD de usuarios con validaciones y middlewares JWT/Roles.
-*(Como no puedo ver el contenido de tus archivos subidos, la documentación se genera siguiendo los nombres y patrones más comunes que suelen aparecer en `usuario.service.js`, `usuario.routes.js` y `usuario.validations.js`.)*
-
----
-
-# 📘 Endpoints de Usuarios — Documentación Técnica
 
 ## POST /api/usuarios/ — crearUsuario
 
@@ -614,7 +608,7 @@ id: ObjectId
 
 ---
 
-# 9. feat: Middleware de roles
+## feat: Middleware de roles
 
 ## Descripción General
 El middleware **roles.middleware.js** permite controlar el acceso a rutas según el rol del usuario autenticado. Su función principal es verificar si el rol del usuario incluido en `req.user` coincide con alguno de los roles permitidos por la ruta.  
@@ -652,4 +646,59 @@ Este middleware depende de que el middleware de autenticación (`verifyToken`) h
 - **admin / profesor / estudiante:** consulta y edición limitada de usuarios (dependiendo del controlador).
 
 ---
+
+## fix: Actualización de Endpoints
+
+## 1. Nuevos endpoints en `/api/usuarios/perfil`
+
+Se agregaron los endpoints para **consultar y modificar el perfil del usuario autenticado**, sin necesidad de enviar el `userId` en el body.
+El backend extrae automáticamente el ID desde el **JWT** a través del middleware de autenticación.
+
+### Endpoints añadidos:
+
+* **GET /api/usuarios/perfil** — Obtiene los datos del usuario loggeado.
+* **PUT /api/usuarios/perfil** — Actualiza la información del usuario autenticado.
+
+Ambos endpoints utilizan el identificador presente en `req.user.sub`, establecido por la verificación del token.
+
+---
+
+## 2. Nuevos endpoints relacionados con préstamos y reservas
+
+Se añadieron endpoints para permitir al usuario autenticado obtener sus préstamos y reservas directamente, sin enviar su ID.
+El sistema determina internamente el usuario a partir del JWT.
+Todos requieren rol: `admin`, `profesor` o `estudiante`.
+
+### Endpoints agregados:
+
+#### 📌 Préstamos
+
+* **GET /api/prestamos/mis-prestamos**
+  Obtiene la lista de préstamos asociados al usuario autenticado.
+
+#### 📌 Reservas
+
+* **GET /api/prestamos/reservas/mis-reservas**
+  Devuelve todas las reservas del usuario loggeado.
+
+* **GET /api/prestamos/reservas/mis-reservas/vigentes**
+  Lista únicamente las reservas vigentes del usuario.
+
+* **GET /api/prestamos/reservas/mis-reservas/expiradas**
+  Devuelve las reservas expiradas del usuario.
+
+---
+
+## 3. Consideración Importante
+
+🔒 **Ninguno de los endpoints anteriores requiere ni aceptará un `userId` en el body, query o params.**
+
+El backend obtiene el ID del usuario autenticado desde el token JWT decodificado, asegurando:
+
+* Mayor seguridad (evita suplantación enviando otro ID).
+* Simplicidad para el cliente.
+* Consistencia en todos los módulos (usuarios, préstamos, reservas).
+
+---
+
 
