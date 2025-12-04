@@ -1562,6 +1562,319 @@ Elimina una categoría si no hay libros asociados. Roles: `admin`, `profesor`. R
 
 ---
 
+# **Módulo de Estadísticas**
 
+## **GET /api/estadisticas/categorias — getMetricasCategoria**
 
+**Descripción:**
+Obtiene métricas detalladas por categoría, incluyendo total de libros, ejemplares, préstamos y porcentajes de distribución.
+
+---
+
+ **Headers**
+
+```http
+Authorization: Bearer {jwt_token}
+```
+
+---
+
+ **Response**
+
+```json
+{
+  "success": true,
+  "data": {
+    "totalLibrosPorCategoria": [
+      {
+        "categoriaId": "string",
+        "categoria": "string",
+        "totalLibros": 0
+      }
+    ],
+    "totalEjemplaresPorCategoria": [
+      {
+        "categoriaId": "string",
+        "categoria": "string",
+        "totalEjemplares": 0
+      }
+    ],
+    "totalPrestamosPorCategoria": [
+      {
+        "categoriaId": "string",
+        "categoria": "string",
+        "totalPrestamos": 0
+      }
+    ],
+    "porcentajeCategorias": [
+      {
+        "categoriaId": "string",
+        "categoria": "string",
+        "totalLibros": 0,
+        "porcentaje": 0
+      }
+    ]
+  }
+}
+```
+
+---
+
+ **Lógica**
+
+1. Valida token y permisos de usuario (admin/profesor).
+2. Consulta múltiples agregaciones en paralelo:
+   - Conteo de libros por categoría.
+   - Suma de ejemplares por categoría.
+   - Conteo de préstamos por categoría.
+   - Cálculo de porcentajes de distribución.
+3. Combina resultados en respuesta estructurada.
+4. Retorna estadísticas para análisis de inventario.
+
+---
+
+## **GET /api/estadisticas/metricas — getMetricas**
+
+**Descripción:**
+Obtiene métricas generales del sistema para un período específico o total acumulado.
+
+---
+
+ **Headers**
+
+```http
+Authorization: Bearer {jwt_token}
+```
+
+---
+
+ **Query Parameters**
+
+| Parámetro | Tipo   | Descripción                                                      |
+| --------- | ------ | ---------------------------------------------------------------- |
+| periodo   | string | (Opcional) Período de tiempo: `hoy`, `mensual`, `anual`. Si no se envía, retorna total acumulado. |
+
+---
+
+ **Response**
+
+```json
+{
+  "success": true,
+  "data": {
+    "librosTotales": 0,
+    "prestamosTotales": 0,
+    "prestamosActivos": 0,
+    "reservasTotales": 0,
+    "reservasActivas": 0
+  }
+}
+```
+
+---
+
+ **Lógica**
+
+1. Valida token y permisos de usuario (admin/profesor).
+2. Extrae parámetro `periodo` de la query string.
+3. Genera filtro de fecha basado en el período:
+   - `hoy`: Desde inicio del día actual.
+   - `mensual`: Desde inicio del mes actual.
+   - `anual`: Desde inicio del año actual.
+   - Vacío: Sin filtro (total acumulado).
+4. Ejecuta consultas paralelas a la base de datos:
+   - Conteo de libros creados.
+   - Conteo de préstamos totales y activos.
+   - Conteo de reservas totales y vigentes.
+5. Retorna métricas agregadas.
+
+---
+
+## **GET /api/estadisticas/tendencias — getTendencias**
+
+**Descripción:**
+Obtiene tendencias temporales de métricas en intervalos específicos según el período seleccionado.
+
+---
+
+ **Headers**
+
+```http
+Authorization: Bearer {jwt_token}
+```
+
+---
+
+ **Query Parameters**
+
+| Parámetro | Tipo   | Descripción                                                      |
+| --------- | ------ | ---------------------------------------------------------------- |
+| periodo   | string | (Requerido) Período de análisis: `hoy`, `mensual`, `anual`. |
+
+---
+
+ **Response**
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "periodo": "string",
+      "librosTotales": 0,
+      "prestamosTotales": 0,
+      "prestamosActivos": 0,
+      "reservasTotales": 0,
+      "reservasActivas": 0
+    }
+  ]
+}
+```
+
+---
+
+ **Lógica**
+
+1. Valida token y permisos de usuario (admin/profesor).
+2. Genera rangos de tiempo según período:
+   - `hoy`: 12 intervalos de 2 horas (00:00, 02:00, ...).
+   - `mensual`: Semanas del mes actual (Sem 1, Sem 2, ...).
+   - `anual`: 12 meses (Ene, Feb, ... Dic).
+3. Para cada intervalo, ejecuta consultas en paralelo:
+   - Conteo de libros, préstamos y reservas.
+   - Filtra por fecha de creación en el rango.
+4. Retorna array de objetos con métricas por intervalo.
+
+---
+
+## **GET /api/estadisticas/libros/top — getLibrosPorOrden**
+
+**Descripción:**
+Obtiene ranking de libros según cantidad de préstamos, orden ascendente o descendente.
+
+---
+
+ **Headers**
+
+```http
+Authorization: Bearer {jwt_token}
+```
+
+---
+
+ **Query Parameters**
+
+| Parámetro | Tipo   | Descripción                                                      |
+| --------- | ------ | ---------------------------------------------------------------- |
+| orden     | string | (Opcional) Orden: `asc` (menos prestados) o `desc` (más prestados). Default: `desc`. |
+| limite    | number | (Opcional) Cantidad máxima de resultados. Default: 5. |
+
+---
+
+ **Response**
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "libroId": "string",
+      "totalPrestamos": 0,
+      "libro": {
+        "titulo": "string",
+        "autor": "string",
+        "isbn": "string",
+        "imagenURL": "string",
+        "totalEjemplares": 0
+      },
+      "categoria": {
+        "_id": "string",
+        "nombre": "string",
+        "descripcion": "string"
+      }
+    }
+  ]
+}
+```
+
+---
+
+ **Lógica**
+
+1. Valida token y permisos de usuario (admin/profesor).
+2. Extrae parámetros `orden` y `limite` con valores por defecto.
+3. Ejecuta agregación en MongoDB:
+   - Agrupa préstamos por libro y cuenta totales.
+   - Ordena según parámetro (`1` para asc, `-1` para desc).
+   - Limita resultados.
+   - Popula datos del libro y categoría.
+4. Retorna ranking con información completa.
+
+---
+
+## **GET /api/estadisticas/libro — getEstadisticasLibro**
+
+**Descripción:**
+Obtiene estadísticas detalladas de un libro específico por ID.
+
+---
+
+ **Headers**
+
+```http
+Authorization: Bearer {jwt_token}
+```
+
+---
+
+ **Query Parameters**
+
+| Parámetro | Tipo   | Descripción                                                      |
+| --------- | ------ | ---------------------------------------------------------------- |
+| id        | string | (Requerido) ID del libro a consultar. |
+
+---
+
+ **Response**
+
+```json
+{
+  "success": true,
+  "data": {
+    "libroId": "string",
+    "titulo": "string",
+    "autor": "string",
+    "isbn": "string",
+    "editorial": "string",
+    "imagenURL": "string",
+    "fechaRegistro": "string",
+    "precio": 0,
+    "disponibilidad": true,
+    "createdAt": "string",
+    "updatedAt": "string",
+    "totalEjemplares": 0,
+    "totalPrestamos": 0,
+    "categoria": {
+      "_id": "string",
+      "categoria": "string"
+    }
+  }
+}
+```
+
+---
+
+ **Lógica**
+
+1. Valida token y permisos de usuario (admin/profesor).
+2. Valida que el ID sea un ObjectId válido.
+3. Verifica existencia del libro en la base de datos.
+4. Ejecuta agregación en MongoDB:
+   - Filtra libro por ID.
+   - Popula información de categoría.
+   - Cuenta préstamos asociados al libro.
+   - Calcula total de ejemplares disponibles.
+5. Retorna objeto con datos completos y estadísticas.
+
+---
 
