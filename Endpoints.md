@@ -1562,7 +1562,7 @@ Elimina una categoría si no hay libros asociados. Roles: `admin`, `profesor`. R
 
 ---
 
-# **Módulo de Estadísticas**
+# **ESTADÍSTICAS**
 
 ## **GET /api/estadisticas/categorias — getMetricasCategoria**
 
