@@ -1,13 +1,17 @@
 # 📌 **AUTH**
 
+
 ## **POST /api/auth/login — loginUsuario**
 
 **Descripción**:
-Autentica un usuario mediante email y contraseña. Si las credenciales son correctas, genera y devuelve un token JWT junto con la información básica del usuario.
+Autentica un usuario mediante email y contraseña. Si las credenciales son correctas, genera:
+
+* un **access token** (JWT) que se devuelve en el body (JSON) — de corta duración; y
+* un **refresh token** que **no** se devuelve en el body sino que se envía en una **cookie HttpOnly** (ruta `/api/auth/refreshToken`) para uso seguro en futuras renovaciones.
 
 ---
 
- **Body**
+**Body**
 
 ```json
 {
@@ -18,41 +22,231 @@ Autentica un usuario mediante email y contraseña. Si las credenciales son corre
 
 ---
 
- **Response**
+**Response (200 OK)**
+
+La respuesta JSON contiene el `accessToken` y la información básica del usuario:
 
 ```json
 {
-  "token": "string",
-  "user": {
-    "id": "string",
-    "nombre": "string",
-    "email": "string",
-    "rol": "string",
-    "activo": true
-  }
+  "success": true,
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "user": {
+      "id": "string",
+      "nombre": "string",
+      "email": "string",
+      "rol": "string",
+      "activo": true
+    }
+  },
+  "mensaje": "Inicio de sesión exitoso"
 }
+```
+
+**Además**: el servidor establecerá una cookie `refreshToken` con flags de seguridad:
+
+```
+Set-Cookie: refreshToken=<token>; HttpOnly; Path=/api/auth/refreshToken; SameSite=Strict; Secure=(depending on env); Max-Age=<...>
 ```
 
 ---
 
- **Lógica**
+**Códigos de respuesta relevantes**
 
-1. Valida que el email y el password vengan en el cuerpo de la solicitud.
-2. Busca el usuario en la base de datos mediante el email.
-3. Si el usuario no existe, retorna error 401 (Credenciales inválidas).
-4. Compara la contraseña enviada con la contraseña hasheada almacenada.
-5. Si no coincide, lanza error 401 (Credenciales inválidas).
-6. Verifica que exista `JWT_SECRET` configurado en el entorno.
-7. Construye el *payload* del JWT con:
+* `200` — Login exitoso (cookie establecida + JSON con access token y user).
+* `400` — Faltan `email` o `password`.
+* `401` — Credenciales inválidas (usuario no existe o password incorrecto).
+* `500` — Error del servidor.
 
-   * `sub`: ID del usuario
-   * `email`
-   * `rol`
-8. Genera un JWT usando la clave secreta y el tiempo de expiración configurado.
-9. Devuelve:
+---
 
-   * El token
-   * Datos del usuario (id, nombre, email, rol, activo)
+**Lógica (paso a paso)**
+
+1. Validar que `email` y `password` vienen en el body; si falta alguno → `400`.
+2. Buscar el usuario por email (repositorio `UsuarioRepository.findByEmail`); si no existe → `401`.
+3. Comparar contraseña (hash) con `comparePassword`; si falla → `401`.
+4. Generar:
+
+   * `accessToken` (JWT): firmado con `JWT_SECRET`, expiración corta (`ACCESS_JWT_EXPIRES_IN`, ej. `15m`).
+   * `refreshToken`: token opaco (cadena aleatoria) o JWT según implementación; **se guarda en BD sólo su hash** (`tokenHash`).
+5. Calcular `fechaExpiracion` del refresh token (ej. `7d`) y persistir en la colección `RefreshToken`:
+
+   * Campos: `usuarioId`, `tokenHash` (SHA256), `infoDispositivo` (ip, userAgent), `fechaExpiracion`, timestamps.
+6. Rotación/limpieza: después de crear el nuevo refresh token, se llama a `limpiarTokensAntiguos(usuarioId)` para conservar sólo los 2 más recientes (actual + anterior).
+7. En la respuesta:
+
+   * Colocar `refreshToken` en cookie `HttpOnly` con `path: "/api/auth/refreshToken"`, `sameSite: "strict"`, `maxAge` acorde a expiración.
+   * Enviar JSON con `accessToken` y `user`.
+8. Nota de seguridad: **NO** devolver `refreshToken` en el body JSON; mantenerlo sólo en cookie httpOnly para mitigar XSS.
+
+---
+
+**Consideraciones OAuth2 / seguridad**
+
+* El `accessToken` es de corta duración y se usa para autorizar requests (cabecera `Authorization: Bearer <accessToken>`).
+* El `refreshToken` se considera secreto de larga duración → se guarda hasheado en BD y se envía como cookie httpOnly.
+* Rotación de refresh tokens: cuando se hace refresh, se emite un nuevo refresh token y se revoca el anterior (o se marca `reemplazadoPor`).
+* TTL en BD (`fechaExpiracion` con índice TTL) elimina tokens caducados eventualmente; siempre validar `fechaExpiracion` en queries porque TTL no borra de forma inmediata.
+
+---
+
+---
+
+## **POST /api/auth/refreshToken — refreshToken**
+
+**Descripción**:
+Renueva la sesión: a partir del `refreshToken` almacenado en la cookie httpOnly (`refreshToken`), valida y genera un nuevo `accessToken` y un nuevo `refreshToken` (rotación). Devuelve un nuevo `accessToken` en JSON y emite la cookie `refreshToken` actualizada.
+
+---
+
+**Body**
+
+* **Ninguno**: El `refreshToken` se envía desde el cliente vía cookie `refreshToken`.
+
+**Headers**
+
+* No requiere `Authorization`.
+* Necesita que la cookie `refreshToken` esté presente. (En Postman puedes enviar `Cookie: refreshToken=<token>` en headers o usar la pestaña Cookies.)
+
+---
+
+**Response (200 OK)**
+
+```json
+{
+  "success": true,
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "user": {
+      "id": "string",
+      "nombre": "string",
+      "email": "string",
+      "rol": "string",
+      "activo": true
+    }
+  },
+  "mensaje": "Token refrescado"
+}
+```
+
+**Además**: el servidor enviará una nueva cookie `refreshToken` (rotada) con las mismas flags de seguridad.
+
+---
+
+**Códigos de respuesta relevantes**
+
+* `200` — Refresh exitoso (cookie rotada + JSON con nuevo access token).
+* `400` — Cookie `refreshToken` no enviada.
+* `401` — Refresh token inválido, revocado o usuario no encontrado.
+* `500` — Error del servidor.
+
+---
+
+**Lógica (paso a paso)**
+
+1. Obtener `refreshToken` desde `req.cookies.refreshToken`. Si no existe → `400`.
+2. Calcular `tokenHash = hash(refreshToken)` con SHA256 (mismo algoritmo usado al guardar).
+3. Buscar registro en BD por `tokenHash` (`AuthRepository.findbyHashToken`):
+
+   * Si no existe → `401`.
+   * Si `fechaRevocacion` existe o `fechaExpiracion <= now` → `401`.
+4. Cargar el `usuario` asociado (`UsuarioRepository.findById`). Si no existe → `401`.
+5. (Opcional/seguridad) Detectar reuse: si se identifica uso de un token ya reemplazado → tomar medidas (revocar todos, alertar).
+6. Generar:
+
+   * `nuevoAccessToken` (JWT) con `ACCESS_JWT_EXPIRES_IN`.
+   * `nuevoRefreshToken` opaco (cadena aleatoria).
+7. Guardar hash del `nuevoRefreshToken` en BD como nuevo documento (o actualizar el documento existente), setear `reemplazadoPor` en el anterior y `fechaRevocacion` si aplica.
+8. Llamar `limpiarTokensAntiguos(usuarioId)` para mantener sólo 2 tokens.
+9. Enviar la cookie `refreshToken` con `Set-Cookie` (httpOnly) y responder JSON con `accessToken` y `user`.
+10. Si algo falla -> devolver `401` (refresh inválido) o `500`.
+
+---
+
+**Notas sobre seguridad / OAuth2**
+
+* **Rotación** recomendada: cada refresh genera nuevo refresh token y el anterior queda invalidado.
+* Evitar enviar refresh token en body o en localStorage. Cookie httpOnly es la opción segura.
+* Validar `userAgent` / IP opcionalmente para aumentar detección de abuso.
+* No confíes en la eliminación inmediata por TTL: siempre validar `fechaExpiracion` en la query.
+
+---
+
+---
+
+## **POST /api/auth/logout — logoutUsuario**
+
+**Descripción**:
+Cierra la sesión del usuario actual. Requiere autorización (middleware `verifyToken` que valida el access token). En el backend se revoca el refresh token correspondiente y se limpia la cookie `refreshToken`. El access token en posesión del cliente debe eliminarse en el cliente (frontend) y expirará por su corta vida.
+
+---
+
+**Headers**
+
+```http
+Authorization: Bearer <accessToken>
+Cookie: refreshToken=<refreshToken>   // opcional, pero backend revoca por usuario
+```
+
+---
+
+**Body**
+
+* **Ninguno**. (Opcionalmente se puede enviar `refreshToken` para revocación explícita, pero en tu implementación se revoca por `usuarioId`.)
+
+---
+
+**Response**
+
+* **200 OK (o 204 No Content)** — según implementación. Ejemplo JSON:
+
+```json
+{
+  "success": true,
+  "data": {
+    "revoked": true
+  },
+  "mensaje": "Cierre de sesión exitoso"
+}
+```
+
+O alternativamente un `204 No Content` (si tu controller opta por no devolver body).
+
+El servidor también **borra la cookie**:
+
+```
+Set-Cookie: refreshToken=; Path=/api/auth/refreshToken; Max-Age=0
+```
+
+---
+
+**Códigos de respuesta relevantes**
+
+* `200` o `204` — Logout exitoso.
+* `401` — token de acceso inválido/no provisto (middleware `verifyToken`).
+* `500` — Error del servidor.
+
+---
+
+**Lógica (paso a paso)**
+
+1. El middleware `verifyToken` valida el `accessToken` (firma, expiración). Si inválido → `401`.
+2. Obtener `usuarioId` desde el claim `sub` del JWT (`req.user.sub`).
+3. En el servicio:
+
+   * Revocar token(s) de refresh asociado(s): típicamente `revocarUltimoRefreshToken(usuarioId)` o `revocarTodosLosTokens(usuarioId)` según el comportamiento deseado (logout local vs global).
+   * Esto consiste en setear `fechaRevocacion = now` para el registro correspondiente o eliminar el registro.
+4. Borrar la cookie en la respuesta (`res.clearCookie("refreshToken", { path: "/api/auth/refreshToken" })`).
+5. Responder con status final: `204 No Content` o `200` con JSON indicando éxito.
+6. En el cliente: borrar el `accessToken` de memoria / almacenamiento (ej. `localStorage.removeItem("accessToken")` o limpiar estado).
+
+---
+
+**Consideraciones adicionales**
+
+* El `accessToken` *no* se revoca en el backend (salvo que implementes blacklist). Se acepta que expirará en su corto tiempo de vida.
+* Si necesitas invalidar access tokens inmediatamente, debes introducir un sistema de blacklist en Redis o usar `tokenVersion` en el usuario y verificarlo en cada request.
+
 
 ---
 
