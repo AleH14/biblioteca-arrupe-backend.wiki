@@ -555,7 +555,7 @@ Deshabilita un usuario (no lo elimina). Solo para administradores.
 
 ---
 
-# **PRESTAMOS**
+# 📌**PRESTAMOS**
 
 ## GET /api/prestamos/buscar — buscarPorNombreAlumno
 
@@ -1307,7 +1307,7 @@ Cancela una reserva vigente (solo si `estado === 'reserva'`).
 
 ---
 
-# **LIBROS**
+# 📌**LIBROS**
 
 ## GET /api/libros — getLibros
 
@@ -1760,7 +1760,7 @@ Elimina una categoría si no hay libros asociados. Roles: `admin`, `profesor`. R
 
 ---
 
-# **ESTADÍSTICAS**
+# 📌**ESTADÍSTICAS**
 
 ## **GET /api/estadisticas/categorias — getMetricasCategoria**
 
