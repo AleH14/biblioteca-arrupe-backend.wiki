@@ -214,8 +214,6 @@ Cookie: refreshToken=<refreshToken>   // opcional, pero backend revoca por usuar
 }
 ```
 
-O alternativamente un `204 No Content` (si tu controller opta por no devolver body).
-
 El servidor también **borra la cookie**:
 
 ```
