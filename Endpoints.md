@@ -165,10 +165,9 @@ Renueva la sesión: a partir del `refreshToken` almacenado en la cookie httpOnly
 
 **Notas sobre seguridad / OAuth2**
 
-* **Rotación** recomendada: cada refresh genera nuevo refresh token y el anterior queda invalidado.
+* **Rotación**: cada refresh genera nuevo refresh token y el anterior queda invalidado.
 * Evitar enviar refresh token en body o en localStorage. Cookie httpOnly es la opción segura.
 * Validar `userAgent` / IP opcionalmente para aumentar detección de abuso.
-* No confíes en la eliminación inmediata por TTL: siempre validar `fechaExpiracion` en la query.
 
 ---
 
@@ -192,8 +191,7 @@ Cookie: refreshToken=<refreshToken>   // opcional, pero backend revoca por usuar
 
 **Body**
 
-* **Ninguno**. (Opcionalmente se puede enviar `refreshToken` para revocación explícita, pero en tu implementación se revoca por `usuarioId`.)
-
+* **Ninguno**. 
 ---
 
 **Response**
@@ -202,11 +200,17 @@ Cookie: refreshToken=<refreshToken>   // opcional, pero backend revoca por usuar
 
 ```json
 {
-  "success": true,
-  "data": {
-    "revoked": true
-  },
-  "mensaje": "Cierre de sesión exitoso"
+    "success": true,
+    "data": {
+        "user": {
+      "id": "string",
+      "nombre": "string",
+      "email": "string",
+      "rol": "string",
+      "activo": true
+    }
+    },
+    "mensaje": "Cierre de sesión exitoso"
 }
 ```
 
