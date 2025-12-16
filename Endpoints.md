@@ -2075,3 +2075,79 @@ Authorization: Bearer {jwt_token}
 
 ---
 
+# 📌 PERMISOS
+
+
+Módulo: Usuarios
+
+| Endpoint | Método | Admin | Consultor | Docente | Estudiante |
+|----------|--------|-------|-----------|---------|------------|
+| `/crear-usuario` | POST | ✅ | ❌ | ❌ | ❌ |
+| `/perfil` | GET | ✅ | ✅ | ✅ | ✅ |
+| `/perfil` | PUT | ✅ | ✅ | ✅ | ✅ |
+| `/` (buscar usuarios) | GET | ✅ | ❌ | ❌ | ❌ |
+| `/:id` | GET | ✅ | ❌ | ❌ | ❌ |
+| `/:id` | PUT | ✅ | ❌ | ❌ | ❌ |
+| `/:id` | DELETE | ✅ | ❌ | ❌ | ❌ |
+
+## Módulo: Préstamos
+
+| Endpoint | Método | Admin | Consultor | Docente | Estudiante |
+|----------|--------|-------|-----------|---------|------------|
+| `/buscar` | GET | ✅ | ✅ | ❌ | ❌ |
+| `/buscar-libros` | GET | ✅ | ✅ | ✅ | ✅ |
+| `/buscar-usuarios` | GET | ✅ | ✅ | ❌ | ❌ |
+| `/resumen` | GET | ✅ | ✅ | ❌ | ❌ |
+| `/mis-prestamos` | GET | ✅ | ✅ | ✅ | ✅ |
+| `/estado/:estado` | GET | ✅ | ✅ | ❌ | ❌ |
+| `/:id/cerrar` | PUT | ✅ | ❌ | ❌ | ❌ |
+| `/crear` | POST | ✅ | ❌ | ❌ | ❌ |
+| `/reservas` | GET | ✅ | ✅ | ❌ | ❌ |
+| `/reservas/vigentes` | GET | ✅ | ✅ | ❌ | ❌ |
+| `/reservas/expiradas` | GET | ✅ | ✅ | ❌ | ❌ |
+| `/reservas/mis-reservas/vigentes` | GET | ✅ | ✅ | ✅ | ✅ |
+| `/reservas/mis-reservas/expiradas` | GET | ✅ | ✅ | ✅ | ✅ |
+| `/reservas/mis-reservas` | GET | ✅ | ✅ | ✅ | ✅ |
+| `/reservas/usuario/:usuarioId` | GET | ✅ | ✅ | ✅ | ✅ |
+| `/reserva/:id` | GET | ✅ | ✅ | ✅ | ✅ |
+| `/reservar-libro` | POST | ✅ | ✅ | ✅ | ✅ |
+| `/:id/activar-reserva` | POST | ✅ | ✅ | ❌ | ❌ |
+| `/:id/cancelar-reserva` | POST | ✅ | ✅ | ✅ | ✅ |
+| `/renovar/:id` | POST | ✅ | ❌ | ❌ | ❌ |
+| `/:id` | GET | ✅ | ✅ | ✅ | ✅ |
+| `/` (obtener todos) | GET | ✅ | ✅ | ❌ | ❌ |
+| `/` (crear préstamo) | POST | ✅ | ❌ | ❌ | ❌ |
+
+Módulo: Libros
+
+| Endpoint | Método | Admin | Consultor | Docente | Estudiante |
+|----------|--------|-------|-----------|---------|------------|
+| `/categorias` | GET | ✅ | ✅ | ✅ | ✅ |
+| `/categorias/:id` | GET | ✅ | ✅ | ✅ | ✅ |
+| `/categorias` | POST | ✅ | ✅ | ❌ | ❌ |
+| `/categorias/:id` | PUT | ✅ | ✅ | ❌ | ❌ |
+| `/categorias/:id` | DELETE | ✅ | ✅ | ❌ | ❌ |
+| `/` (libros) | GET | ✅ | ✅ | ✅ | ✅ |
+| `/:id` | GET | ✅ | ✅ | ✅ | ✅ |
+| `/` (crear libro) | POST | ✅ | ✅ | ❌ | ❌ |
+| `/:id` | PUT | ✅ | ✅ | ❌ | ❌ |
+| `/:id` | DELETE | ✅ | ✅ | ❌ | ❌ |
+| `/:libroId/ejemplares` | POST | ✅ | ✅ | ❌ | ❌ |
+| `/:libroId/ejemplares/:ejemplarId` | DELETE | ✅ | ✅ | ❌ | ❌ |
+
+Módulo: Estadísticas
+
+| Endpoint | Método | Admin | Consultor | Docente | Estudiante |
+|----------|--------|-------|-----------|---------|------------|
+| `/categorias` | GET | ✅ | ✅ | ❌ | ❌ |
+| `/metricas` | GET | ✅ | ✅ | ❌ | ❌ |
+| `/tendencias` | GET | ✅ | ✅ | ❌ | ❌ |
+| `/libros/top` | GET | ✅ | ✅ | ❌ | ❌ |
+| `/libro` | GET | ✅ | ✅ | ❌ | ❌ |
+
+Resumen de Permisos por Rol:
+
+- **Admin**: Acceso completo a todos los endpoints
+- **Consultor**: Acceso principalmente a consultas, búsquedas, estadísticas y gestión básica de libros/categorías, pero no puede modificar usuarios ni realizar ciertas operaciones administrativas
+- **Docente**: Solo puede acceder a su perfil, buscar libros, gestionar sus préstamos y reservas
+- **Estudiante**: Mismos permisos que docente
