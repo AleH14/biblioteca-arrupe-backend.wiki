@@ -2148,6 +2148,6 @@ Módulo: Estadísticas
 Resumen de Permisos por Rol:
 
 - **Admin**: Acceso completo a todos los endpoints
-- **Consultor**: Acceso principalmente a consultas, búsquedas, estadísticas y gestión básica de libros/categorías, pero no puede modificar usuarios ni realizar ciertas operaciones administrativas
+- **Consultor**: Acceso principalmente a consultas, búsquedas y estadísticas, pero no puede modificar usuarios, libros o categorías ni realizar ciertas operaciones administrativas
 - **Docente**: Solo puede acceder a su perfil, buscar libros, gestionar sus préstamos y reservas
 - **Estudiante**: Mismos permisos que docente
