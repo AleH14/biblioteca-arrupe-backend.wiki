@@ -271,7 +271,7 @@ Crea un nuevo usuario en el sistema. Solo permitido para administradores.
   "nombre": "string",
   "email": "string",
   "password": "string",
-  "rol": "admin | profesor | estudiante",
+  "rol": "admin | consultor | docente | estudiante",
   "activo": true
 }
 ```
@@ -440,7 +440,7 @@ Busca usuarios por nombre o email. Si no se envía filtro, devuelve todos. Solo 
 **Descripción:**
 Devuelve la información de un usuario por su ID.
 
-Roles permitidos: **admin, profesor**.
+Roles permitidos: **admin**.
 
 ---
 
@@ -474,7 +474,7 @@ Roles permitidos: **admin, profesor**.
 ## **PUT /api/usuarios/:id — editarUsuario**
 
 **Descripción:**
-Actualiza los datos de un usuario específico. Roles: **admin y profesor**.
+Actualiza los datos de un usuario específico. Roles: **admin**.
 
 ---
 
@@ -923,7 +923,7 @@ Devuelve detalles completos de un préstamo específico (usuario, libro, ejempla
 ## GET /api/prestamos — obtenerTodos
 
 **Descripción**:
-Devuelve todos los préstamos (equivalente a clasificación `todos`). Solo para admin/profesor.
+Devuelve todos los préstamos (equivalente a clasificación `todos`). Solo para admin/consultor.
 
 **Response**:
 
@@ -1391,7 +1391,7 @@ Obtiene un libro por su `id`. Requiere autenticación y rol permitido.
 ## POST /api/libros — createLibro
 
 **Descripción**:
-Crea un nuevo libro. Valida campos obligatorios y que la categoría exista. Roles permitidos: `admin`, `profesor`. Respuesta 201 en caso de éxito.
+Crea un nuevo libro. Valida campos obligatorios y que la categoría exista. Roles permitidos: `admin`. Respuesta 201 en caso de éxito.
 
 **Body**:
 
@@ -1435,7 +1435,7 @@ Crea un nuevo libro. Valida campos obligatorios y que la categoría exista. Role
 ## PUT /api/libros/:id — updateLibro
 
 **Descripción**:
-Actualiza los datos de un libro. Si se indica `categoria` valida que exista. Roles: `admin`, `profesor`.
+Actualiza los datos de un libro. Si se indica `categoria` valida que exista. Roles: `admin`.
 
 **Path params**:
 
@@ -1484,7 +1484,7 @@ Actualiza los datos de un libro. Si se indica `categoria` valida que exista. Rol
 ## DELETE /api/libros/:id — deleteLibro
 
 **Descripción**:
-Elimina (remueve) un libro por su `id`. Roles: `admin`, `profesor`. Respuesta 204 en caso de éxito.
+Elimina (remueve) un libro por su `id`. Roles: `admin`. Respuesta 204 en caso de éxito.
 
 **Path params**:
 
@@ -1507,7 +1507,7 @@ Elimina (remueve) un libro por su `id`. Roles: `admin`, `profesor`. Respuesta 20
 ## POST /api/libros/:libroId/ejemplares — addEjemplar
 
 **Descripción**:
-Agrega un ejemplar a un libro existente. Valida campos obligatorios del ejemplar. Roles: `admin`, `profesor`. Respuesta 201 con el libro actualizado.
+Agrega un ejemplar a un libro existente. Valida campos obligatorios del ejemplar. Roles: `admin`. Respuesta 201 con el libro actualizado.
 
 **Path params**:
 
@@ -1523,8 +1523,9 @@ Agrega un ejemplar a un libro existente. Valida campos obligatorios del ejemplar
   "estado": "disponible | prestado | perdido | ...",
   "ubicacionFisica": "string",
   "edificio": "string",
-  "origen": "string",
-  "observaciones": "string (opcional)"
+  "origen": "Comprado | Donado",
+  "precio": "number",
+  "donado_por": "string"
 }
 ```
 
@@ -1563,7 +1564,7 @@ Agrega un ejemplar a un libro existente. Valida campos obligatorios del ejemplar
 ## DELETE /api/libros/:libroId/ejemplares/:ejemplarId — removeEjemplar
 
 **Descripción**:
-Elimina un ejemplar específico de un libro. Roles: `admin`, `profesor`.
+Elimina un ejemplar específico de un libro. Roles: `admin`.
 
 **Path params**:
 
@@ -1597,7 +1598,7 @@ Elimina un ejemplar específico de un libro. Roles: `admin`, `profesor`.
 ## GET /api/libros/categorias — getAllCategorias
 
 **Descripción**:
-Devuelve todas las categorías del sistema. Roles: `admin`, `profesor`, `estudiante`.
+Devuelve todas las categorías del sistema. Roles: `admin`, `consultor`, `docente`, `estudiante`.
 
 **Response**:
 
@@ -1624,7 +1625,7 @@ Devuelve todas las categorías del sistema. Roles: `admin`, `profesor`, `estudia
 ## POST /api/libros/categorias — createCategoria
 
 **Descripción**:
-Crea una nueva categoría. Valida que no exista otra con la misma descripción (case-insensitive). Roles: `admin`, `profesor`. Respuesta 201.
+Crea una nueva categoría. Valida que no exista otra con la misma descripción (case-insensitive). Roles: `admin`. Respuesta 201.
 
 **Body**:
 
@@ -1658,7 +1659,7 @@ Crea una nueva categoría. Valida que no exista otra con la misma descripción (
 ## GET /api/libros/categorias/:id — getCategoriaById
 
 **Descripción**:
-Obtiene una categoría por su `id`. Roles: `admin`, `profesor`, `estudiante`.
+Obtiene una categoría por su `id`. Roles: `admin`, `consultor`, `docente`, `estudiante`.
 
 **Path params**:
 
@@ -1689,7 +1690,7 @@ Obtiene una categoría por su `id`. Roles: `admin`, `profesor`, `estudiante`.
 ## PUT /api/libros/categorias/:id — updateCategoria
 
 **Descripción**:
-Actualiza una categoría. Valida que no existan duplicados de descripción. Roles: `admin`, `profesor`.
+Actualiza una categoría. Valida que no existan duplicados de descripción. Roles: `admin`.
 
 **Path params**:
 
@@ -1729,7 +1730,7 @@ Actualiza una categoría. Valida que no existan duplicados de descripción. Role
 ## DELETE /api/libros/categorias/:id — deleteCategoria
 
 **Descripción**:
-Elimina una categoría si no hay libros asociados. Roles: `admin`, `profesor`. Responde con la categoría eliminada.
+Elimina una categoría si no hay libros asociados. Roles: `admin`. Responde con la categoría eliminada.
 
 **Path params**:
 
@@ -1818,7 +1819,7 @@ Authorization: Bearer {jwt_token}
 
  **Lógica**
 
-1. Valida token y permisos de usuario (admin/profesor).
+1. Valida token y permisos de usuario (admin/consultor).
 2. Consulta múltiples agregaciones en paralelo:
    - Conteo de libros por categoría.
    - Suma de ejemplares por categoría.
@@ -1871,7 +1872,7 @@ Authorization: Bearer {jwt_token}
 
  **Lógica**
 
-1. Valida token y permisos de usuario (admin/profesor).
+1. Valida token y permisos de usuario (admin/consultor).
 2. Extrae parámetro `periodo` de la query string.
 3. Genera filtro de fecha basado en el período:
    - `hoy`: Desde inicio del día actual.
@@ -1931,7 +1932,7 @@ Authorization: Bearer {jwt_token}
 
  **Lógica**
 
-1. Valida token y permisos de usuario (admin/profesor).
+1. Valida token y permisos de usuario (admin/consultor).
 2. Genera rangos de tiempo según período:
    - `hoy`: 12 intervalos de 2 horas (00:00, 02:00, ...).
    - `mensual`: Semanas del mes actual (Sem 1, Sem 2, ...).
@@ -1997,7 +1998,7 @@ Authorization: Bearer {jwt_token}
 
  **Lógica**
 
-1. Valida token y permisos de usuario (admin/profesor).
+1. Valida token y permisos de usuario (admin/consultor).
 2. Extrae parámetros `orden` y `limite` con valores por defecto.
 3. Ejecuta agregación en MongoDB:
    - Agrupa préstamos por libro y cuenta totales.
@@ -2062,7 +2063,7 @@ Authorization: Bearer {jwt_token}
 
  **Lógica**
 
-1. Valida token y permisos de usuario (admin/profesor).
+1. Valida token y permisos de usuario (admin/consultor).
 2. Valida que el ID sea un ObjectId válido.
 3. Verifica existencia del libro en la base de datos.
 4. Ejecuta agregación en MongoDB:
