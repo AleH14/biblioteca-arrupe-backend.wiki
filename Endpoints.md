@@ -2111,7 +2111,7 @@ Módulo: Préstamos
 | `/reservas/usuario/:usuarioId` | GET | ✅ | ✅ | ✅ | ✅ |
 | `/reserva/:id` | GET | ✅ | ✅ | ✅ | ✅ |
 | `/reservar-libro` | POST | ✅ | ✅ | ✅ | ✅ |
-| `/:id/activar-reserva` | POST | ✅ | ✅ | ❌ | ❌ |
+| `/:id/activar-reserva` | POST | ✅ | ❌ | ❌ | ❌ |
 | `/:id/cancelar-reserva` | POST | ✅ | ✅ | ✅ | ✅ |
 | `/renovar/:id` | POST | ✅ | ❌ | ❌ | ❌ |
 | `/:id` | GET | ✅ | ✅ | ✅ | ✅ |
@@ -2124,16 +2124,16 @@ Módulo: Libros
 |----------|--------|-------|-----------|---------|------------|
 | `/categorias` | GET | ✅ | ✅ | ✅ | ✅ |
 | `/categorias/:id` | GET | ✅ | ✅ | ✅ | ✅ |
-| `/categorias` | POST | ✅ | ✅ | ❌ | ❌ |
-| `/categorias/:id` | PUT | ✅ | ✅ | ❌ | ❌ |
-| `/categorias/:id` | DELETE | ✅ | ✅ | ❌ | ❌ |
+| `/categorias` | POST | ✅ | ❌ | ❌ | ❌ |
+| `/categorias/:id` | PUT | ✅ | ❌ | ❌ | ❌ |
+| `/categorias/:id` | DELETE | ✅ | ❌ | ❌ | ❌ |
 | `/` (libros) | GET | ✅ | ✅ | ✅ | ✅ |
 | `/:id` | GET | ✅ | ✅ | ✅ | ✅ |
-| `/` (crear libro) | POST | ✅ | ✅ | ❌ | ❌ |
-| `/:id` | PUT | ✅ | ✅ | ❌ | ❌ |
-| `/:id` | DELETE | ✅ | ✅ | ❌ | ❌ |
-| `/:libroId/ejemplares` | POST | ✅ | ✅ | ❌ | ❌ |
-| `/:libroId/ejemplares/:ejemplarId` | DELETE | ✅ | ✅ | ❌ | ❌ |
+| `/` (crear libro) | POST | ✅ | ❌ | ❌ | ❌ |
+| `/:id` | PUT | ✅ | ❌ | ❌ | ❌ |
+| `/:id` | DELETE | ✅ | ❌ | ❌ | ❌ |
+| `/:libroId/ejemplares` | POST | ✅ | ❌ | ❌ | ❌ |
+| `/:libroId/ejemplares/:ejemplarId` | DELETE | ✅ | ❌ | ❌ | ❌ |
 
 Módulo: Estadísticas
 
