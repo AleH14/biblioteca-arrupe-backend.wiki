@@ -2090,7 +2090,7 @@ Módulo: Usuarios
 | `/:id` | PUT | ✅ | ❌ | ❌ | ❌ |
 | `/:id` | DELETE | ✅ | ❌ | ❌ | ❌ |
 
-## Módulo: Préstamos
+Módulo: Préstamos
 
 | Endpoint | Método | Admin | Consultor | Docente | Estudiante |
 |----------|--------|-------|-----------|---------|------------|
